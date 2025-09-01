@@ -1,0 +1,13 @@
+# Node (frontend & backend)
+qr-frontend/node_modules
+qr-frontend/package-lock.json
+qr-backend/node_modules
+
+# PHP/Laravel (backend)
+qr-backend/vendor
+qr-backend/storage
+qr-backend/.env
+
+# General
+.env
+.DS_Store
