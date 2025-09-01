@@ -1,0 +1,73 @@
+services:
+  app:
+    build: .
+    container_name: qr-backend
+    ports:
+      - "8000:80"
+    volumes:
+      - .:/var/www/html
+      - ./storage:/var/www/html/storage
+    environment:
+      - APP_NAME=QRMonitoring
+      - APP_ENV=local
+      - APP_KEY=${APP_KEY:-base64:YOUR_APP_KEY_HERE}
+      - APP_DEBUG=true
+      - APP_URL=http://localhost:8000
+      - DB_CONNECTION=mysql
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_DATABASE=qr_monitoring
+      - DB_USERNAME=laravel
+      - DB_PASSWORD=secret
+      # CORS settings for frontend communication
+      - CORS_ALLOWED_ORIGINS=http://localhost:3000
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - qr-network
+
+  mysql:
+    image: mysql:8.0
+    container_name: qr-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: qr_monitoring
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_PASSWORD: secret
+      MYSQL_USER: laravel
+    ports:
+      - "3307:3306"  # Using 3307 to avoid conflicts with local MySQL
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+    networks:
+      - qr-network
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: qr-phpmyadmin
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      PMA_USER: laravel
+      PMA_PASSWORD: secret
+    depends_on:
+      - mysql
+    networks:
+      - qr-network
+
+volumes:
+  mysql_data:
+    driver: local
+
+networks:
+  qr-network:
+    driver: bridge
+    name: qr-backend_qr-network  # This creates a named network that frontend can access

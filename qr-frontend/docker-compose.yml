@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  qr-frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: qr-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    environment:
+      - REACT_APP_API_URL=http://localhost:8000/api
+      - REACT_APP_APP_NAME=QR Monitoring System
+      - REACT_APP_VERSION=1.0.0
+    volumes:
+      # Mount source code for development (optional - remove in production)
+      - ./src:/app/src
+      - ./public:/app/public
+    networks:
+      - qr-frontend-network
+      - qr-shared-network
+
+networks:
+  qr-frontend-network:
+    driver: bridge
+  qr-shared-network:
+    external: true
+    name: qr-backend_qr-network
